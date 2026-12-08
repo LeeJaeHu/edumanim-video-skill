@@ -55,13 +55,13 @@ def normalize_to_wav(src: pathlib.Path, dst_wav: pathlib.Path):
 
 
 def synth_edge(text: str, out_mp3: pathlib.Path, voice: str, rate: str, edge_py: str):
-    code = (
-        "import asyncio, sys, edge_tts; "
-        "async def run(): "
-        "    c = edge_tts.Communicate(sys.argv[1], sys.argv[2], rate=sys.argv[3]); "
-        "    await c.save(sys.argv[4]); "
-        "asyncio.run(run())"
-    )
+    code = "\n".join([
+        "import asyncio, sys, edge_tts",
+        "async def run():",
+        "    c = edge_tts.Communicate(sys.argv[1], sys.argv[2], rate=sys.argv[3])",
+        "    await c.save(sys.argv[4])",
+        "asyncio.run(run())",
+    ])
     subprocess.run([edge_py, "-c", code, text, voice, rate, str(out_mp3)], check=True)
 
 

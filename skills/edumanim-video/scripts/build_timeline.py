@@ -99,7 +99,7 @@ def parse_directives(raw_line: str) -> tuple[str, dict]:
 
 def parse_script_file(path: pathlib.Path) -> list[tuple[str, dict]]:
     """Read script lines; supports consecutive directive-only lines attached to the next spoken line."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
     entries: list[tuple[str, dict]] = []
     pending_dir: dict = {}
 
