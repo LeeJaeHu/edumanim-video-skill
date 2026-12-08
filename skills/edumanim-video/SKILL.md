@@ -21,10 +21,10 @@ Turn an educational script — or a raw topic/paper the user wants to learn — 
 
 Skip to **Step 1** whenever the user already provides a script.
 When the user gives a **topic, paper, or "I want to learn X"** instead of a script:
-1. Read [research-mode.md](./references/research-mode.md) and confirm (or infer sensibly): target difficulty, desired length/aspect, and purpose (`personal_study` vs `youtube_publish`).
-2. **Delegate research to a Research Subagent** (if the host agent supports subagents; otherwise search directly) to investigate authoritative papers (arXiv), official docs, and respected explainers, producing `<work_dir>/research_brief.md` with verified facts, citations, proven visual metaphors, and candidate diagrams.
-3. For any high-clarity paper/web diagram permitted under the licensing rules in [research-mode.md](./references/research-mode.md), save it to `<work_dir>/assets/`, inspect it with `read_file`, and attach it via `[이미지: assets/... | 캡션: ... (출처: ...) | 강조: ...]`. For unclear-license blog figures in `youtube_publish` mode, note the visual idea to redraw natively in 2D Manim instead.
-4. Draft `<work_dir>/script.txt` (1 concise spoken sentence per line, with inline `[여백]`, `[강조]`, `[시각화]`, `[이미지]` directives grounded in `research_brief.md`).
+1. Read [research-mode.md](./references/research-mode.md). Infer depth (`intuition` / `engineer` / `paper`) and purpose (`personal_study` / `youtube_publish`) from the user's prompt if stated; otherwise ask in one brief line alongside aspect/voice. Do **not** force background or benchmark sections when the user just wants the core mechanism quickly.
+2. **Delegate research to a Research Subagent** (if available; otherwise search directly) to uncover **one piercing visual perspective** plus verified facts, citations, and candidate diagrams in `<work_dir>/research_brief.md`.
+3. For any high-clarity paper/web diagram permitted under the licensing rules in [research-mode.md](./references/research-mode.md), save it to `<work_dir>/assets/`, inspect it with `read_file`, and attach it via `[이미지: assets/... | 캡션: ... (출처: ...) | 강조: ...]`. For unclear-license blog figures in `youtube_publish` mode, recreate an original 2D Manim diagram instead.
+4. Draft `<work_dir>/script.txt` (1 concise spoken sentence per line, **visual-first / minimal on-screen text**, inline `[여백]`, `[강조]`, `[시각화]`, `[이미지]` directives grounded in `research_brief.md`).
 5. **Stop and ask the user to review/edit the draft script & chosen figures** before proceeding to Step 1.
 
 ## Step 1: Preflight & Production Setup
@@ -110,3 +110,5 @@ Deliver clickable links to:
 - `*_nosub.mp4` (100% subtitle-free master),
 - `*.srt` (YouTube subtitles), and
 - `qa/qa_sheet.png` (visual QA summary).
+
+In topic/learning mode, also append **2–3 concise follow-up questions in the chat reply** (never inside the video) so the user can immediately spawn a 30–45s follow-up clip inheriting the same visual colors and terms.

@@ -273,6 +273,105 @@ def highlight_region(
     return VGroup(rect, lbl)
 
 
+def spotlight_region(
+    img_mobj: ImageMobject,
+    rx: float,
+    ry: float,
+    rw: float,
+    rh: float,
+    label: str = "",
+    color=C_AMBER,
+    label_dir=UP,
+    dim_opacity: float = 0.58,
+) -> VGroup:
+    """Dim the surrounding area of a screenshot/paper figure while spotlighting one sub-region."""
+    left, right = img_mobj.get_left()[0], img_mobj.get_right()[0]
+    top, bottom = img_mobj.get_top()[1], img_mobj.get_bottom()[1]
+    iw, ih = img_mobj.width, img_mobj.height
+
+    x1 = left + iw * rx
+    x2 = left + iw * (rx + rw)
+    y1 = top - ih * ry
+    y2 = top - ih * (ry + rh)
+
+    def _mask(xa, xb, ya, yb):
+        w, h = max(0.0, xb - xa), max(0.0, ya - yb)
+        if w < 1e-4 or h < 1e-4:
+            return None
+        return Rectangle(width=w, height=h, fill_color=BG_BLACK, fill_opacity=dim_opacity, stroke_width=0).move_to(
+            [(xa + xb) / 2, (ya + yb) / 2, 0]
+        )
+
+    masks = [m for m in (
+        _mask(left, right, top, y1),
+        _mask(left, right, y2, bottom),
+        _mask(left, x1, y1, y2),
+        _mask(x2, right, y1, y2),
+    ) if m is not None]
+
+    hl = highlight_region(img_mobj, rx, ry, rw, rh, label=label, color=color, label_dir=label_dir)
+    return VGroup(*masks, hl)
+
+
+# ---------------------------------------------------------------------------
+# Lightweight Technical / Paper Visual Primitives
+# ---------------------------------------------------------------------------
+def tensor_matrix(
+    rows: int = 4,
+    cols: int = 4,
+    cell: float = 0.34,
+    color=C_BLUE,
+    title: str = "",
+    shape_label: str = "",
+    highlight_cells: set[tuple[int, int]] | None = None,
+) -> VGroup:
+    """Clean 2D tensor/matrix grid with optional title & shape tag (e.g. '[L, d]')."""
+    hl_set = highlight_cells or set()
+    grid = VGroup()
+    for r in range(rows):
+        for c in range(cols):
+            is_hl = (r, c) in hl_set
+            rect = Rectangle(
+                width=cell, height=cell,
+                fill_color=C_AMBER if is_hl else color,
+                fill_opacity=0.62 if is_hl else 0.22 + 0.10 * ((r + c) % 3),
+                stroke_color="#1F2937", stroke_width=0.9,
+            )
+            rect.move_to([c * (cell + 0.03), -r * (cell + 0.03), 0])
+            grid.add(rect)
+    grid.move_to(ORIGIN)
+    frame = SurroundingRectangle(grid, buff=0.05, color=color, stroke_width=1.5, corner_radius=0.06)
+    items = [VGroup(grid, frame)]
+    if title:
+        items.insert(0, txt(title, size=18, color=color, weight=BOLD).next_to(frame, UP, buff=0.14))
+    if shape_label:
+        items.append(txt(shape_label, size=15, color=C_MUTED, weight=MEDIUM).next_to(frame, DOWN, buff=0.12))
+    return VGroup(*items)
+
+
+def bar_compare(
+    rows_data: list[tuple[str, float, str, str]],
+    max_val: float = 100.0,
+    bar_w: float = 3.2,
+    bar_h: float = 0.34,
+    row_gap: float = 0.24,
+) -> VGroup:
+    """Clean dark horizontal comparison bars: list of (label, value, value_text, color)."""
+    rows = VGroup()
+    for lbl_s, val, val_s, col in rows_data:
+        lbl = txt(lbl_s, size=17, color=C_WHITE, weight=BOLD)
+        bg = RoundedRectangle(width=bar_w, height=bar_h, corner_radius=0.08,
+                              fill_color="#111827", fill_opacity=1.0, stroke_color="#263144", stroke_width=1.0)
+        fw = max(0.18, bar_w * min(1.0, max(0.0, val / max(max_val, 1e-6))))
+        fg = RoundedRectangle(width=fw, height=bar_h, corner_radius=0.08,
+                              fill_color=col, fill_opacity=0.90, stroke_width=0).align_to(bg, LEFT)
+        vt = txt(val_s, size=17, color=col, weight=BOLD)
+        row = VGroup(lbl, VGroup(bg, fg), vt).arrange(RIGHT, buff=0.22)
+        rows.add(row)
+    rows.arrange(DOWN, aligned_edge=RIGHT, buff=row_gap)
+    return rows
+
+
 # ---------------------------------------------------------------------------
 # 2D Coordinate Space Canvas
 # ---------------------------------------------------------------------------

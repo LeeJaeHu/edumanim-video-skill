@@ -4,11 +4,16 @@ Battle-tested rules derived from Episode 01 production. Follow these strictly to
 
 ## 1. Core Aesthetic (Do / Don't)
 
+> **Golden Principle — Visual-First, Minimal Text, One Piercing Perspective**:
+> Never turn a Manim scene into a bullet-point PowerPoint slide. Keep on-screen text to crisp 2–5 word labels, let narration carry the full sentences, and anchor every video around **one unifying visual perspective** (e.g., *"context = directional movement in coordinate space"*).
+
 | Dimension | Do | Don't |
 |---|---|---|
 | Background | Pure `#000000` black canvas | Gradients, noisy patterns, bright backgrounds |
 | Camera | Flat 2D `Scene` (`EduScene`) | 3D camera tilt (`ThreeDScene`) unless explicitly requested |
+| Text Density | **Visual-first, minimal text** (short 2–5 word labels + diagrams/motion) | Paragraph bullets or prose walls on screen |
 | Stage Density | **Single hero stage**, max **3 columns** (16:9) or **3 vertical tiers** (9:16) | 4–5 crowded columns or split competing panels |
+| Math & Symbols | **Color-lock** symbols (`Q`, `K`, `V`, `x_0`) 1:1 with their visual shapes; label illustrative numbers `(가상 값)` | Unlabeled synthetic numbers or monochrome walls of equations |
 | Subtitles | Monochrome white `Pretendard` ASS burned via `ffmpeg` | Multi-color Vrew keyword highlights or subtitles drawn inside Manim |
 | Copy Tone | Calm, understated explainer tone | Over-hyped YouTube clickbait phrasing |
 | Color Semantics | `C_BLUE` primary/input · `C_AMBER` focus/attention · `C_MINT` output/result · `C_PURPLE` model/layer · `C_RED` limit/error | Random rainbow colors |
